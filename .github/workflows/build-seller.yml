@@ -110,10 +110,26 @@ jobs:
           pubspec = Path("pubspec.yaml")
           gradle = Path("android/app/build.gradle")
           settings = Path("android/settings.gradle")
+          root_gradle = Path("android/build.gradle")
 
-          for p in (pubspec, gradle, settings):
+          for p in (pubspec, gradle, settings, root_gradle):
               if not p.is_file():
                   raise SystemExit(f"Required file missing: {p}")
+
+          settings_text = settings.read_text(encoding="utf-8")
+
+          agp = re.search(
+              r'id\s+["\']com\.android\.application["\']\s+version\s+["\']([^"\']+)["\']',
+              settings_text
+          )
+
+          if not agp:
+              raise SystemExit("Android Gradle Plugin declaration not found")
+
+          if agp.group(1) != "8.10.0":
+              raise SystemExit(
+                  f"Unexpected AGP version: {agp.group(1)}"
+              )
 
           gradle_text = gradle.read_text(encoding="utf-8")
 
@@ -137,23 +153,20 @@ jobs:
           if not constants:
               raise SystemExit("app_constants.dart not found")
 
-          api_found = False
-
-          for file in constants:
-              content = file.read_text(encoding="utf-8")
-
-              if "https://qwafily.com/api" in content:
-                  api_found = True
-                  print("API URL verified:", file)
-                  break
+          api_found = any(
+              "https://qwafily.com/api" in file.read_text(encoding="utf-8")
+              for file in constants
+          )
 
           if not api_found:
               raise SystemExit(
                   "Qawafil API URL not found in app_constants.dart"
               )
 
-          print("Seller applicationId:", application_id)
-          print("Seller configuration verified.")
+          print("AGP version:", agp.group(1))
+          print("Application ID:", application_id)
+          print("Qawafil API URL: verified")
+          print("Seller configuration: OK")
           PY
 
       - name: Prepare Android configuration
@@ -162,40 +175,10 @@ jobs:
           set -euo pipefail
           cd "$PROJECT_DIR"
 
-          python3 - <<'PY'
-          import re
-          from pathlib import Path
+          # Preserve the original AGP and Kotlin versions.
+          grep -q "com.android.application" android/settings.gradle
 
-          settings = Path("android/settings.gradle")
-          content = settings.read_text(encoding="utf-8")
-
-          pattern = (
-              r'(id\s+["\']com\.android\.application["\']'
-              r'\s+version\s+["\'])8\.8\.0(["\'])'
-          )
-
-          updated, count = re.subn(
-              pattern,
-              r'\g<1>8.10.1\g<2>',
-              content
-          )
-
-          if count == 1:
-              settings.write_text(updated, encoding="utf-8")
-              print("Android Gradle Plugin updated to 8.10.1")
-          elif count == 0:
-              if "8.10.1" in content:
-                  print("Android Gradle Plugin already at 8.10.1")
-              else:
-                  raise SystemExit(
-                      "Could not safely identify AGP version in settings.gradle"
-                  )
-          else:
-              raise SystemExit(
-                  "Multiple AGP declarations found; refusing unsafe edit"
-              )
-          PY
-
+          # Create provider_paths.xml only if missing.
           mkdir -p android/app/src/main/res/xml
 
           if [ ! -f android/app/src/main/res/xml/provider_paths.xml ]; then
@@ -207,6 +190,7 @@ jobs:
           XML
           fi
 
+          # Configure Android SDK and Flutter SDK.
           FLUTTER_BIN="$(readlink -f "$(command -v flutter)")"
           FLUTTER_ROOT="$(dirname "$(dirname "$FLUTTER_BIN")")"
 
