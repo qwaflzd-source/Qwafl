@@ -2,13 +2,14 @@
 name: Build Qawafil Seller APK
 
 on:
+  workflow_dispatch:
+
   push:
     branches:
       - main
     paths:
       - 'Grocery-Seller-Flutter-App-Full-SourceCode.zip'
       - '.github/workflows/build-seller.yml'
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -18,80 +19,185 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build-seller:
-    name: Build Seller Debug APK
+  build:
+    name: Build Qawafil Seller Debug APK
     runs-on: ubuntu-latest
     timeout-minutes: 60
 
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Verify seller ZIP exists
-        shell: bash
-        run: |
-          ZIP_FILE="Grocery-Seller-Flutter-App-Full-SourceCode.zip"
-          if [ ! -f "$ZIP_FILE" ]; then
-            echo "ERROR: $ZIP_FILE was not found in the repository root."
-            echo "Check the exact ZIP filename and capitalization."
-            exit 1
-          fi
-
-      - name: Extract seller project and locate pubspec.yaml
-        shell: bash
-        run: |
-          mkdir -p "$RUNNER_TEMP/qawafil-seller-source"
-          unzip -q "Grocery-Seller-Flutter-App-Full-SourceCode.zip" \
-            -d "$RUNNER_TEMP/qawafil-seller-source"
-
-          PROJECT_DIR="$(find "$RUNNER_TEMP/qawafil-seller-source" \
-            -type f -name pubspec.yaml -not -path '*/.dart_tool/*' \
-            -print -quit | xargs -r dirname)"
-
-          if [ -z "$PROJECT_DIR" ] || [ ! -f "$PROJECT_DIR/pubspec.yaml" ]; then
-            echo "ERROR: Could not find the Flutter project (pubspec.yaml) inside the ZIP."
-            exit 1
-          fi
-
-          echo "SELLER_PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
-          echo "Flutter project found at: $PROJECT_DIR"
-
-      - name: Set up Java 17
+      - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
+          accept-android-sdk-licenses: true
 
-      - name: Install Android SDK packages
+      - name: Install Android SDK components
         shell: bash
         run: |
-          yes | sdkmanager --licenses
-          sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+          set -euo pipefail
+
+          sdkmanager --install \
+            "platform-tools" \
+            "platforms;android-36" \
+            "build-tools;36.0.0"
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.32.8'
+          flutter-version: '3.35.4'
           channel: stable
           cache: true
-          pub-cache: true
 
-      - name: Show tool versions
-        run: |
-          flutter --version
-          dart --version
-          java -version
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
 
-      - name: Prepare Android Gradle configuration
-        working-directory: ${{ env.SELLER_PROJECT_DIR }}
+      - name: Extract seller source
         shell: bash
         run: |
-          sed -i "s/version ['\"]8\.8\.0['\"]/version '8.10.0'/" android/settings.gradle
+          set -euo pipefail
+
+          ZIP_FILE="$(find . -maxdepth 4 -type f \
+            -name 'Grocery-Seller-Flutter-App-Full-SourceCode.zip' \
+            -print -quit)"
+
+          if [ -z "$ZIP_FILE" ]; then
+            echo "::error::Seller source ZIP not found"
+            exit 1
+          fi
+
+          mkdir -p "$RUNNER_TEMP/qawafil_seller_source"
+
+          unzip -q "$ZIP_FILE" \
+            -d "$RUNNER_TEMP/qawafil_seller_source" \
+            -x '*/.cxx/*' '*/.dart_tool/*' '*/build/*' '*/.gradle/*'
+
+          PROJECT_DIR="$(find "$RUNNER_TEMP/qawafil_seller_source" \
+            -type f -name pubspec.yaml \
+            -not -path '*/.dart_tool/*' \
+            -print -quit | xargs -r dirname)"
+
+          if [ -z "$PROJECT_DIR" ] || [ ! -f "$PROJECT_DIR/pubspec.yaml" ]; then
+            echo "::error::Seller pubspec.yaml not found"
+            exit 1
+          fi
+
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+
+          echo "Seller project found:"
+          echo "$PROJECT_DIR"
+
+      - name: Validate seller configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$PROJECT_DIR"
+
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          pubspec = Path("pubspec.yaml")
+          gradle = Path("android/app/build.gradle")
+          settings = Path("android/settings.gradle")
+
+          for p in (pubspec, gradle, settings):
+              if not p.is_file():
+                  raise SystemExit(f"Required file missing: {p}")
+
+          gradle_text = gradle.read_text(encoding="utf-8")
+
+          match = re.search(
+              r'(?m)^\s*applicationId\s+["\']([^"\']+)["\']',
+              gradle_text
+          )
+
+          if not match:
+              raise SystemExit("Android applicationId not found")
+
+          application_id = match.group(1)
+
+          if application_id != "com.readygroceryseller.seller":
+              raise SystemExit(
+                  f"Unexpected seller applicationId: {application_id}"
+              )
+
+          constants = list(Path("lib").rglob("app_constants.dart"))
+
+          if not constants:
+              raise SystemExit("app_constants.dart not found")
+
+          api_found = False
+
+          for file in constants:
+              content = file.read_text(encoding="utf-8")
+
+              if "https://qwafily.com/api" in content:
+                  api_found = True
+                  print("API URL verified:", file)
+                  break
+
+          if not api_found:
+              raise SystemExit(
+                  "Qawafil API URL not found in app_constants.dart"
+              )
+
+          print("Seller applicationId:", application_id)
+          print("Seller configuration verified.")
+          PY
+
+      - name: Prepare Android configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$PROJECT_DIR"
+
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          settings = Path("android/settings.gradle")
+          content = settings.read_text(encoding="utf-8")
+
+          pattern = (
+              r'(id\s+["\']com\.android\.application["\']'
+              r'\s+version\s+["\'])8\.8\.0(["\'])'
+          )
+
+          updated, count = re.subn(
+              pattern,
+              r'\g<1>8.10.1\g<2>',
+              content
+          )
+
+          if count == 1:
+              settings.write_text(updated, encoding="utf-8")
+              print("Android Gradle Plugin updated to 8.10.1")
+          elif count == 0:
+              if "8.10.1" in content:
+                  print("Android Gradle Plugin already at 8.10.1")
+              else:
+                  raise SystemExit(
+                      "Could not safely identify AGP version in settings.gradle"
+                  )
+          else:
+              raise SystemExit(
+                  "Multiple AGP declarations found; refusing unsafe edit"
+              )
+          PY
 
           mkdir -p android/app/src/main/res/xml
+
           if [ ! -f android/app/src/main/res/xml/provider_paths.xml ]; then
             cat > android/app/src/main/res/xml/provider_paths.xml <<'XML'
           <?xml version="1.0" encoding="utf-8"?>
@@ -101,37 +207,80 @@ jobs:
           XML
           fi
 
-          if [ ! -f android/gradlew ] || [ ! -f android/gradle/wrapper/gradle-wrapper.jar ]; then
-            curl --fail --location --silent --show-error \
-              https://services.gradle.org/distributions/gradle-8.11.1-bin.zip \
-              --output "$RUNNER_TEMP/gradle-8.11.1-bin.zip"
-            unzip -q "$RUNNER_TEMP/gradle-8.11.1-bin.zip" -d "$RUNNER_TEMP"
-            cd android
-            "$RUNNER_TEMP/gradle-8.11.1/bin/gradle" wrapper \
-              --gradle-version 8.11.1 \
-              --distribution-type bin
-            cd ..
-          fi
-          chmod +x android/gradlew
+          FLUTTER_BIN="$(readlink -f "$(command -v flutter)")"
+          FLUTTER_ROOT="$(dirname "$(dirname "$FLUTTER_BIN")")"
 
-      - name: Install Flutter dependencies
-        working-directory: ${{ env.SELLER_PROJECT_DIR }}
-        run: flutter pub get
+          {
+            echo "sdk.dir=$ANDROID_HOME"
+            echo "flutter.sdk=$FLUTTER_ROOT"
+          } > android/local.properties
 
-      - name: Generate code and localization files
-        working-directory: ${{ env.SELLER_PROJECT_DIR }}
+      - name: Generate Gradle wrapper
+        shell: bash
         run: |
+          set -euo pipefail
+          cd "$PROJECT_DIR/android"
+
+          gradle wrapper \
+            --gradle-version 8.11.1 \
+            --distribution-type all
+
+          chmod +x gradlew
+
+          test -f gradlew
+          test -f gradle/wrapper/gradle-wrapper.jar
+          test -f gradle/wrapper/gradle-wrapper.properties
+
+          ./gradlew --version
+
+      - name: Resolve dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$PROJECT_DIR"
+
+          flutter --version
+          dart --version
+
+          flutter clean
+          flutter pub get
+
+      - name: Generate code and localization
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$PROJECT_DIR"
+
           dart run build_runner build --delete-conflicting-outputs
           dart run intl_utils:generate
 
       - name: Build Seller Debug APK
-        working-directory: ${{ env.SELLER_PROJECT_DIR }}
-        run: flutter build apk --debug
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$PROJECT_DIR"
 
-      - name: Upload Seller Debug APK
+          flutter build apk --debug
+
+          APK="build/app/outputs/flutter-apk/app-debug.apk"
+
+          if [ ! -s "$APK" ]; then
+            echo "::error::Seller APK was not generated"
+            exit 1
+          fi
+
+          mkdir -p "$RUNNER_TEMP/qawafil_seller_output"
+
+          cp "$APK" \
+            "$RUNNER_TEMP/qawafil_seller_output/Qawafil-Seller-Debug.apk"
+
+          ls -lh \
+            "$RUNNER_TEMP/qawafil_seller_output/Qawafil-Seller-Debug.apk"
+
+      - name: Upload Seller APK
         uses: actions/upload-artifact@v4
         with:
           name: Qawafil-Seller-Debug-APK
-          path: ${{ env.SELLER_PROJECT_DIR }}/build/app/outputs/flutter-apk/app-debug.apk
+          path: ${{ runner.temp }}/qawafil_seller_output/Qawafil-Seller-Debug.apk
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 14
