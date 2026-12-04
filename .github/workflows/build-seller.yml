@@ -143,7 +143,7 @@ jobs:
 
           application_id = match.group(1)
 
-          if application_id != "com.readygroceryseller.seller":
+          if application_id != "com.qwafily.partner":
               raise SystemExit(
                   f"Unexpected seller applicationId: {application_id}"
               )
