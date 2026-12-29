@@ -1,0 +1,76 @@
+{
+  "project_info": {
+    "project_number": "116084539015",
+    "project_id": "qwafil-ba458",
+    "storage_bucket": "qwafil-ba458.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:116084539015:android:47d4a6b83e2b42907dc222",
+        "android_client_info": {
+          "package_name": "com.qwafily.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "116084539015-kglhtv96tg1knac35lkj9601l4f97nnm.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.qwafily.app",
+            "certificate_hash": "0f378a47ffdc3354c7e39a12b5bb2a63d3946b38"
+          }
+        },
+        {
+          "client_id": "116084539015-pauq8t74g4clin7u364007umcd0batvm.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC2fO_i0vEfKcZo4am8OuZ2SP3g_lMOsZI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "116084539015-pauq8t74g4clin7u364007umcd0batvm.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:116084539015:android:0522dd492311f0ed7dc222",
+        "android_client_info": {
+          "package_name": "com.qwafily.partner"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "116084539015-pauq8t74g4clin7u364007umcd0batvm.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC2fO_i0vEfKcZo4am8OuZ2SP3g_lMOsZI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "116084539015-pauq8t74g4clin7u364007umcd0batvm.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
