@@ -9,7 +9,7 @@ import 'package:razin_commerce_seller_flutter/config/app_text_style.dart';
 import 'package:razin_commerce_seller_flutter/config/routes.dart';
 import 'package:razin_commerce_seller_flutter/config/theme.dart';
 import 'package:razin_commerce_seller_flutter/features/product/providers/product_notifers_provider.dart';
-import 'package:razin_commerce_seller_flutter/features/product/repositories/product_repo.dart';
+import 'package:razin_commerce_seller_flutter/features/product/providers/product_repo_providers.dart';
 import 'package:razin_commerce_seller_flutter/features/product/widgets/product_card.dart';
 import 'package:razin_commerce_seller_flutter/generated/l10n.dart';
 import 'package:razin_commerce_seller_flutter/utils/context_less_navigation.dart';
@@ -219,7 +219,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
         message: S.of(context).loading,
         isSuccess: true,
       );
-      final repo = ProductRepo(ref: ref);
+      final repo = ref.read(productMetaDataRepoProvider);
       final response = await repo.exportProducts();
       if (response.statusCode == 200) {
         final downloadUrl = response.data?['data']?['download_url']?.toString();
@@ -248,7 +248,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
         message: S.of(context).loading,
         isSuccess: true,
       );
-      final repo = ProductRepo(ref: ref);
+      final repo = ref.read(productMetaDataRepoProvider);
       final response = await repo.downloadTemplate();
       if (response.statusCode == 200) {
         final downloadUrl = response.data?['data']?['download_url']?.toString();
@@ -270,7 +270,8 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
   Future<void> _handleImport(BuildContext context) async {
     try {
       final result = await FilePicker.platform.pickFiles(
-        type: ['xlsx', 'xls'],
+        type: FileType.custom,
+        allowedExtensions: ['xlsx', 'xls'],
         allowMultiple: false,
       );
       if (result == null || result.files.isEmpty) {
@@ -295,7 +296,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
         isSuccess: true,
       );
 
-      final repo = ProductRepo(ref: ref);
+      final repo = ref.read(productMetaDataRepoProvider);
       final response = await repo.importProducts(filePath: filePath);
 
       if (response.statusCode == 200) {
