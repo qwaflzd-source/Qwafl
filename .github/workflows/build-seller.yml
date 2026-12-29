@@ -1,4 +1,3 @@
-
 name: Build Qawafil Seller APK
 
 on:
@@ -12,7 +11,7 @@ on:
       - '.github/workflows/build-seller.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: qawafil-seller-${{ github.ref }}
@@ -20,7 +19,7 @@ concurrency:
 
 jobs:
   build:
-    name: Build Qawafil Seller Debug APK
+    name: Build Qawafil Seller Release
     runs-on: ubuntu-latest
     timeout-minutes: 60
 
@@ -169,6 +168,33 @@ jobs:
           print("Seller configuration: OK")
           PY
 
+      - name: Set up release signing
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$PROJECT_DIR"
+
+          if [ -n "${{ secrets.KEYSTORE_BASE64 }}" ]; then
+            echo "Decoding release keystore..."
+            echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > android/app/release-keystore.jks
+
+            cat > android/key.properties <<EOF
+            storePassword=${{ secrets.STORE_PASSWORD }}
+            keyPassword=${{ secrets.KEY_PASSWORD }}
+            keyAlias=${{ secrets.KEY_ALIAS }}
+            storeFile=release-keystore.jks
+          EOF
+
+            echo "Release signing configured."
+          else
+            echo "::warning::KEYSTORE_BASE64 secret not set — building unsigned release"
+            echo "To enable signed releases, add these repository secrets:"
+            echo "  KEYSTORE_BASE64  — base64 of your .jks file"
+            echo "  KEY_ALIAS        — key alias"
+            echo "  KEY_PASSWORD     — key password"
+            echo "  STORE_PASSWORD   — keystore password"
+          fi
+
       - name: Prepare Android configuration
         shell: bash
         run: |
@@ -238,33 +264,70 @@ jobs:
           dart run build_runner build --delete-conflicting-outputs
           dart run intl_utils:generate
 
-      - name: Build Seller Debug APK
+      - name: Build Release APK
         shell: bash
         run: |
           set -euo pipefail
           cd "$PROJECT_DIR"
 
-          flutter build apk --debug
+          flutter build apk --release
 
-          APK="build/app/outputs/flutter-apk/app-debug.apk"
+          APK="build/app/outputs/flutter-apk/app-release.apk"
 
           if [ ! -s "$APK" ]; then
-            echo "::error::Seller APK was not generated"
+            echo "::error::Seller release APK was not generated"
             exit 1
           fi
 
           mkdir -p "$RUNNER_TEMP/qawafil_seller_output"
 
           cp "$APK" \
-            "$RUNNER_TEMP/qawafil_seller_output/Qawafil-Seller-Debug.apk"
+            "$RUNNER_TEMP/qawafil_seller_output/Qawafil-Seller-Release.apk"
 
           ls -lh \
-            "$RUNNER_TEMP/qawafil_seller_output/Qawafil-Seller-Debug.apk"
+            "$RUNNER_TEMP/qawafil_seller_output/Qawafil-Seller-Release.apk"
 
-      - name: Upload Seller APK
+      - name: Build Release App Bundle (AAB)
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$PROJECT_DIR"
+
+          flutter build appbundle --release
+
+          AAB="build/app/outputs/bundle/release/app-release.aab"
+
+          if [ ! -s "$AAB" ]; then
+            echo "::warning::Seller AAB was not generated"
+          else
+            cp "$AAB" \
+              "$RUNNER_TEMP/qawafil_seller_output/Qawafil-Seller-Release.aab"
+
+            ls -lh \
+              "$RUNNER_TEMP/qawafil_seller_output/Qawafil-Seller-Release.aab"
+          fi
+
+      - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: Qawafil-Seller-Debug-APK
-          path: ${{ runner.temp }}/qawafil_seller_output/Qawafil-Seller-Debug.apk
+          name: Qawafil-Seller-Release
+          path: ${{ runner.temp }}/qawafil_seller_output/*
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: seller-build-${{ github.run_number }}
+          name: "Qawafil Seller Build #${{ github.run_number }}"
+          files: |
+            ${{ runner.temp }}/qawafil_seller_output/Qawafil-Seller-Release.apk
+            ${{ runner.temp }}/qawafil_seller_output/Qawafil-Seller-Release.aab
+          make_latest: true
+          body: |
+            **Qawafil Seller App — Build ${{ github.run_number }}**
+
+            - APK: للتثبيت المباشر على Android
+            - AAB: للرفع على Google Play Console
+
+            Commit: ${{ github.sha }}
