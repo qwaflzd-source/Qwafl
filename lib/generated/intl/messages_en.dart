@@ -450,6 +450,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "chooseFile": MessageLookupByLibrary.simpleMessage("Choose File"),
     "sendTicket": MessageLookupByLibrary.simpleMessage("Send Ticket"),
     "ticketCreatedSuccess": MessageLookupByLibrary.simpleMessage("Ticket created successfully"),
+    "retry": MessageLookupByLibrary.simpleMessage("Retry"),
+    "failedToLoadProfile": MessageLookupByLibrary.simpleMessage("Failed to load profile data"),
     "subCategory": MessageLookupByLibrary.simpleMessage("Sub Category"),
     "submit": MessageLookupByLibrary.simpleMessage("Submit"),
     "sunday": MessageLookupByLibrary.simpleMessage("Sunday"),

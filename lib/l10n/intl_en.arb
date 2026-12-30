@@ -332,5 +332,7 @@
   "attachment": "Attachment",
   "chooseFile": "Choose File",
   "sendTicket": "Send Ticket",
-  "ticketCreatedSuccess": "Ticket created successfully"
+  "ticketCreatedSuccess": "Ticket created successfully",
+  "retry": "Retry",
+  "failedToLoadProfile": "Failed to load profile data"
 }

@@ -332,5 +332,7 @@
   "attachment": "مرفق",
   "chooseFile": "اختر ملفاً",
   "sendTicket": "إرسال التذكرة",
-  "ticketCreatedSuccess": "تم إنشاء التذكرة بنجاح"
+  "ticketCreatedSuccess": "تم إنشاء التذكرة بنجاح",
+  "retry": "إعادة المحاولة",
+  "failedToLoadProfile": "حدث خطأ في تحميل البيانات"
 }

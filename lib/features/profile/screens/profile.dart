@@ -68,7 +68,27 @@ class Profile extends StatelessWidget {
               ),
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (error, stackTrace) =>
-                  Center(child: Text(error.toString())),
+                  Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.error_outline, size: 48.r, color: Colors.red),
+                        Gap(8.h),
+                        Text(
+                          S.of(context).failedToLoadProfile,
+                          style: AppTextStyle(context: context).text14B400,
+                          textAlign: TextAlign.center,
+                        ),
+                        Gap(12.h),
+                        ElevatedButton(
+                          onPressed: () => ref
+                              .read(profileDetailsServiceProvider.notifier)
+                              .getProfileDetails(),
+                          child: Text(S.of(context).retry),
+                        ),
+                      ],
+                    ),
+                  ),
             );
       },
     );
@@ -624,6 +644,7 @@ class Profile extends StatelessWidget {
     final pinState = ref.watch(ownerPinServiceProvider);
     final hasPin = pinState.value?.hasPin ?? false;
     final isUnlocked = pinState.value?.isUnlocked ?? false;
+    final statusLoaded = pinState.value?.statusLoaded ?? false;
 
     return GestureDetector(
       onTap: () {
@@ -636,7 +657,7 @@ class Profile extends StatelessWidget {
               duration: const Duration(seconds: 2),
             ),
           );
-        } else if (hasPin) {
+        } else if (hasPin || !statusLoaded) {
           _showVerifyPinDialog(context, ref);
         } else {
           _showSetPinDialog(context, ref);

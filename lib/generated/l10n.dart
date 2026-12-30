@@ -2540,6 +2540,12 @@ class S {
 
   /// `Ticket created successfully`
   String get ticketCreatedSuccess => Intl.message('Ticket created successfully', name: 'ticketCreatedSuccess', desc: '', args: []);
+
+  /// `Retry`
+  String get retry => Intl.message('Retry', name: 'retry', desc: '', args: []);
+
+  /// `Failed to load profile data`
+  String get failedToLoadProfile => Intl.message('Failed to load profile data', name: 'failedToLoadProfile', desc: '', args: []);
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

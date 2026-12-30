@@ -450,6 +450,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "chooseFile": MessageLookupByLibrary.simpleMessage("اختر ملفاً"),
     "sendTicket": MessageLookupByLibrary.simpleMessage("إرسال التذكرة"),
     "ticketCreatedSuccess": MessageLookupByLibrary.simpleMessage("تم إنشاء التذكرة بنجاح"),
+    "retry": MessageLookupByLibrary.simpleMessage("إعادة المحاولة"),
+    "failedToLoadProfile": MessageLookupByLibrary.simpleMessage("حدث خطأ في تحميل البيانات"),
     "subCategory": MessageLookupByLibrary.simpleMessage("التصنيف الفرعي"),
     "submit": MessageLookupByLibrary.simpleMessage("إرسال"),
     "sunday": MessageLookupByLibrary.simpleMessage("الأحد"),

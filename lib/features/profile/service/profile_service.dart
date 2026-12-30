@@ -274,9 +274,9 @@ class OwnerPinService extends StateNotifier<AsyncValue<OwnerPinState>> {
           .read(profileRepositoryProvider)
           .getOwnerPinStatus();
       final hasPin = response.data?['has_pin'] == true;
-      state = AsyncValue.data(OwnerPinState(hasPin: hasPin, isUnlocked: false));
+      state = AsyncValue.data(OwnerPinState(hasPin: hasPin, isUnlocked: false, statusLoaded: true));
     } catch (e, st) {
-      state = AsyncValue.data(const OwnerPinState(hasPin: false, isUnlocked: false));
+      state = AsyncValue.data(const OwnerPinState(hasPin: false, isUnlocked: false, statusLoaded: false));
       debugPrint('Error loading PIN status: $e');
     }
   }
@@ -293,6 +293,7 @@ class OwnerPinService extends StateNotifier<AsyncValue<OwnerPinState>> {
         state = AsyncValue.data(OwnerPinState(
           hasPin: current?.hasPin ?? true,
           isUnlocked: true,
+          statusLoaded: true,
         ));
       }
       return CommonResponseModel(status: status, message: message);
@@ -309,7 +310,7 @@ class OwnerPinService extends StateNotifier<AsyncValue<OwnerPinState>> {
       final status = response.statusCode == 200;
       final message = (response.data?['message'] ?? '').toString();
       if (status) {
-        state = AsyncValue.data(const OwnerPinState(hasPin: true, isUnlocked: true));
+        state = AsyncValue.data(const OwnerPinState(hasPin: true, isUnlocked: true, statusLoaded: true));
       }
       return CommonResponseModel(status: status, message: message);
     } catch (e) {
@@ -322,6 +323,7 @@ class OwnerPinService extends StateNotifier<AsyncValue<OwnerPinState>> {
     state = AsyncValue.data(OwnerPinState(
       hasPin: current?.hasPin ?? false,
       isUnlocked: false,
+      statusLoaded: current?.statusLoaded ?? false,
     ));
   }
 }
@@ -329,6 +331,7 @@ class OwnerPinService extends StateNotifier<AsyncValue<OwnerPinState>> {
 class OwnerPinState {
   final bool hasPin;
   final bool isUnlocked;
+  final bool statusLoaded;
 
-  const OwnerPinState({required this.hasPin, required this.isUnlocked});
+  const OwnerPinState({required this.hasPin, required this.isUnlocked, this.statusLoaded = false});
 }
