@@ -14,13 +14,13 @@ permissions:
   contents: write
 
 concurrency:
-  group: qawafil-seller-${{ github.ref }}
+  group: seller-build-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   build:
     name: Build Qawafil Seller Release
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
 
     steps:
