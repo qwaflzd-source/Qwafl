@@ -14,11 +14,13 @@ class ApiClient {
 
   Map<String, dynamic> defaultHeaders = {HttpHeaders.authorizationHeader: null};
 
-  Future<Response> get(String url, {Map<String, dynamic>? query, Options? options}) async {
+  Future<Response> get(String url, {Map<String, dynamic>? query, Options? options, bool silent = false}) async {
+    final headers = Map<String, dynamic>.from(defaultHeaders);
+    if (silent) headers['X-Silent-Error'] = 'true';
     return _dio.get(
       url,
       queryParameters: query,
-      options: options ?? Options(headers: defaultHeaders),
+      options: options ?? Options(headers: headers),
     );
   }
 
@@ -60,7 +62,7 @@ class ApiClient {
 
   Future<Response> delete(
     String url, {
-    Map<String, dynamic>? data,
+    dynamic data,
     Map<String, dynamic>? headers,
   }) async {
     return _dio.delete(

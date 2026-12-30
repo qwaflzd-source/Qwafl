@@ -56,7 +56,7 @@ class ProfileRepository implements ProfileRepositoryInterface {
   Future<Response> getOwnerPinStatus() async {
     final response = await ref
         .read(apiClientProvider)
-        .get(AppConstants.ownerPinStatus);
+        .get(AppConstants.ownerPinStatus, silent: true);
     return response;
   }
 
@@ -153,7 +153,9 @@ class ProfileRepository implements ProfileRepositoryInterface {
   }
 
   @override
-  Future<Response> addNewBanner({required XFile? image}) async {
+  Future<Response> addNewBanner({
+    required XFile? image,
+  }) async {
     FormData formData = FormData.fromMap({
       'banner': image != null ? await MultipartFile.fromFile(image.path) : null,
     });

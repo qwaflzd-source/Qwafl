@@ -7,6 +7,10 @@ import 'package:razin_commerce_seller_flutter/config/app_constants.dart';
 import 'package:razin_commerce_seller_flutter/config/routes.dart';
 import 'package:razin_commerce_seller_flutter/utils/global_function.dart';
 
+bool _isSilentRequest(DioException exception) {
+  return exception.requestOptions.headers['X-Silent-Error'] == 'true';
+}
+
 class ApiInterceptors {
   static void addInterceptors(Dio dio) {
     dio.options.connectTimeout = const Duration(seconds: 30);
@@ -77,6 +81,8 @@ class ApiInterceptors {
   }
 
   static void _handleError(DioException exception) {
+    if (_isSilentRequest(exception)) return;
+
     // Handle errors
     switch (exception.type) {
       case DioExceptionType.receiveTimeout:
