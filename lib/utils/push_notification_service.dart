@@ -28,6 +28,19 @@ class PushNotificationService {
         badge: true,
         sound: true,
       );
+
+      // Handle foreground messages — log them so they appear in the console.
+      // On Android, the system-tray notification is handled by the FCM SDK
+      // automatically (the notification channel is created in MainActivity.kt).
+      FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+        debugPrint('FCM foreground message: ${message.notification?.title}');
+      });
+
+      // Handle notification tap when app is in background or terminated.
+      FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
+        debugPrint('FCM notification tapped: ${message.notification?.title}');
+      });
+
       _initialized = true;
     } catch (e) {
       debugPrint('Firebase init skipped: $e');

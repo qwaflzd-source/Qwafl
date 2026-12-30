@@ -234,11 +234,23 @@ class ProductService implements ProductServiceBase {
   }
 
   Future<Response> exportProducts() async {
-    return await ref.read(apiClientProvider).get(AppConstants.exportProducts);
+    return await ref.read(apiClientProvider).get(
+      AppConstants.exportProducts,
+      options: Options(
+        responseType: ResponseType.bytes,
+        headers: {'Accept': '*/*'},
+      ),
+    );
   }
 
   Future<Response> downloadTemplate() async {
-    return await ref.read(apiClientProvider).get(AppConstants.productTemplate);
+    return await ref.read(apiClientProvider).get(
+      AppConstants.productTemplate,
+      options: Options(
+        responseType: ResponseType.bytes,
+        headers: {'Accept': '*/*'},
+      ),
+    );
   }
 
   Future<Response> importProducts({required String filePath}) async {

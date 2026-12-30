@@ -1,9 +1,14 @@
+import 'dart:io';
+import 'dart:typed_data';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
+import 'package:open_file/open_file.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:razin_commerce_seller_flutter/config/app_color.dart';
 import 'package:razin_commerce_seller_flutter/config/app_text_style.dart';
 import 'package:razin_commerce_seller_flutter/config/routes.dart';
@@ -221,18 +226,17 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
       );
       final repo = ref.read(productMetaDataRepoProvider);
       final response = await repo.exportProducts();
-      if (response.statusCode == 200) {
-        final downloadUrl = response.data?['data']?['download_url']?.toString();
-        if (downloadUrl != null && downloadUrl.isNotEmpty) {
-          final uri = Uri.parse(downloadUrl);
-          if (await canLaunchUrl(uri)) {
-            await launchUrl(uri, mode: LaunchMode.externalApplication);
-          }
-          GlobalFunction.showCustomSnackbar(
-            message: S.of(context).exportSuccess,
-            isSuccess: true,
-          );
-        }
+      if (response.statusCode == 200 && response.data is List<int>) {
+        final dir = await getTemporaryDirectory();
+        final fileName =
+            'products-${DateTime.now().millisecondsSinceEpoch}.xlsx';
+        final file = File('${dir.path}/$fileName');
+        await file.writeAsBytes(Uint8List.fromList(response.data as List<int>));
+        await OpenFile.open(file.path);
+        GlobalFunction.showCustomSnackbar(
+          message: S.of(context).exportSuccess,
+          isSuccess: true,
+        );
       }
     } catch (e) {
       GlobalFunction.showCustomSnackbar(
@@ -250,14 +254,13 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
       );
       final repo = ref.read(productMetaDataRepoProvider);
       final response = await repo.downloadTemplate();
-      if (response.statusCode == 200) {
-        final downloadUrl = response.data?['data']?['download_url']?.toString();
-        if (downloadUrl != null && downloadUrl.isNotEmpty) {
-          final uri = Uri.parse(downloadUrl);
-          if (await canLaunchUrl(uri)) {
-            await launchUrl(uri, mode: LaunchMode.externalApplication);
-          }
-        }
+      if (response.statusCode == 200 && response.data is List<int>) {
+        final dir = await getTemporaryDirectory();
+        final fileName =
+            'template-${DateTime.now().millisecondsSinceEpoch}.xlsx';
+        final file = File('${dir.path}/$fileName');
+        await file.writeAsBytes(Uint8List.fromList(response.data as List<int>));
+        await OpenFile.open(file.path);
       }
     } catch (e) {
       GlobalFunction.showCustomSnackbar(

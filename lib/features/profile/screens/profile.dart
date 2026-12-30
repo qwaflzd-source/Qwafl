@@ -13,6 +13,8 @@ import 'package:razin_commerce_seller_flutter/config/routes.dart';
 import 'package:razin_commerce_seller_flutter/config/theme.dart';
 import 'package:razin_commerce_seller_flutter/features/common/providers/common_provider.dart';
 import 'package:razin_commerce_seller_flutter/features/product/providers/product_notifers_provider.dart';
+import 'package:razin_commerce_seller_flutter/utils/api_client.dart';
+import 'package:razin_commerce_seller_flutter/utils/push_notification_service.dart';
 import 'package:razin_commerce_seller_flutter/features/profile/models/profile_details.dart';
 import 'package:razin_commerce_seller_flutter/features/profile/providers/profile_provider.dart';
 import 'package:razin_commerce_seller_flutter/gen/assets.gen.dart';
@@ -114,9 +116,21 @@ class Profile extends StatelessWidget {
                   ),
                 )
                 .toList(),
-            onChanged: (value) {
+            onChanged: (value) async {
               if (value == null) return;
               ref.read(hiveServiceProvider).setAppLocale(appLocale: value);
+              final deviceKey = await PushNotificationService.getToken();
+              if (deviceKey != null && deviceKey.isNotEmpty) {
+                try {
+                  await ref.read(apiClientProvider).post(
+                    AppConstants.updateLocale,
+                    data: {
+                      'device_key': deviceKey,
+                      'locale': value,
+                    },
+                  );
+                } catch (_) {}
+              }
             },
           );
         },

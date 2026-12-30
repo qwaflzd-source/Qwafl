@@ -14,11 +14,11 @@ class ApiClient {
 
   Map<String, dynamic> defaultHeaders = {HttpHeaders.authorizationHeader: null};
 
-  Future<Response> get(String url, {Map<String, dynamic>? query}) async {
+  Future<Response> get(String url, {Map<String, dynamic>? query, Options? options}) async {
     return _dio.get(
       url,
       queryParameters: query,
-      options: Options(headers: defaultHeaders),
+      options: options ?? Options(headers: defaultHeaders),
     );
   }
 

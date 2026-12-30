@@ -56,7 +56,7 @@ class ApiInterceptors {
   }
 
   static void _handleResponse(Response response) {
-    // Handle successful responses, if needed
+    if (response.data is! Map) return;
     final String message = response.data['message'];
     switch (response.statusCode) {
       case 401:
@@ -122,7 +122,7 @@ class ApiInterceptors {
         );
     }
 
-    if (exception.response != null) {
+    if (exception.response != null && exception.response!.data is Map) {
       final message = exception.response!.data['message'];
       final statusCode = exception.response!.statusCode;
       switch (statusCode) {
