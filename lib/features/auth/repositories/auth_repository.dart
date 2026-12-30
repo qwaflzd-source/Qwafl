@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:razin_commerce_seller_flutter/config/app_constants.dart';
 import 'package:razin_commerce_seller_flutter/features/auth/models/sign_up_model.dart';
 import 'package:razin_commerce_seller_flutter/features/common/common_service/hive_service.dart';
+import 'package:razin_commerce_seller_flutter/features/common/providers/common_provider.dart';
 import 'package:razin_commerce_seller_flutter/utils/api_client.dart';
 import 'package:razin_commerce_seller_flutter/utils/push_notification_service.dart';
 
