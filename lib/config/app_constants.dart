@@ -44,7 +44,7 @@ class AppConstants {
   static String importProducts = '$baseUrl/seller/products/import';
   static String checkPhoneAndEmail = '$baseUrl/seller/check-email-phone';
   static String updateLocale = '$baseUrl/seller/update-locale';
-  static String reports = '$baseUrl/reports';
+  static String reports = '$baseUrl/seller/reports';
   static String master = '$baseUrl/master';
   static const String storeMessage = '$baseUrl/seller/store-message';
   static const String getMessage = '$baseUrl/seller/get-message';

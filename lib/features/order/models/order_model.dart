@@ -139,17 +139,22 @@ class Order {
 
 class User {
   User({
+    required this.id,
     required this.name,
     required this.phone,
     required this.profilePhoto,
     required this.address,
   });
+  late final int id;
   late final String name;
   late final String phone;
   late final String profilePhoto;
   late final Address address;
 
   User.fromJson(Map<String, dynamic> json) {
+    id = (json['id'] is int)
+        ? json['id'] as int
+        : int.tryParse('${json['id'] ?? 0}') ?? 0;
     name = (json['name'] ?? '').toString();
     phone = (json['phone'] ?? '').toString();
     profilePhoto = (json['profile_photo'] ?? '').toString();
@@ -162,6 +167,7 @@ class User {
 
   Map<String, dynamic> toJson() {
     final data = <String, dynamic>{};
+    data['id'] = id;
     data['name'] = name;
     data['phone'] = phone;
     data['profile_photo'] = profilePhoto;
