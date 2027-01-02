@@ -130,12 +130,13 @@ final GoRouter goRouter = GoRouter(
         );
       },
     ),
-    GoRoute(
-      name: 'registration',
-      path: Routes.registration,
-      builder:
-          (BuildContext context, GoRouterState state) => const Registration(),
-    ),
+    // Registration disabled — use https://qwafily.com/join instead
+    // GoRoute(
+    //   name: 'registration',
+    //   path: Routes.registration,
+    //   builder:
+    //       (BuildContext context, GoRouterState state) => const Registration(),
+    // ),
     GoRoute(
       name: 'createPassword',
       path: Routes.createPassword,

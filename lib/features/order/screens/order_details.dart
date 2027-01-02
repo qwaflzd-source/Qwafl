@@ -24,6 +24,10 @@ import 'package:razin_commerce_seller_flutter/gen/assets.gen.dart';
 import 'package:razin_commerce_seller_flutter/generated/l10n.dart';
 import 'package:razin_commerce_seller_flutter/utils/global_function.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:razin_commerce_seller_flutter/utils/api_client.dart';
+import 'package:razin_commerce_seller_flutter/config/app_constants.dart';
+import 'package:dio/dio.dart';
+
 
 class OrderDetails extends ConsumerStatefulWidget {
   final int orderId;
@@ -139,6 +143,8 @@ class _OrderDetailsState extends ConsumerState<OrderDetails> {
                   _buildOrderSummaryWidget(order: orderDetails),
                   Gap(8.h),
                   _buildShippingInfoWidget(order: orderDetails),
+                  Gap(14.h),
+                  _buildReportButton(order: orderDetails),
                 ],
               ),
             ),
@@ -677,6 +683,112 @@ class _OrderDetailsState extends ConsumerState<OrderDetails> {
                 ),
               ),
             ),
+    );
+  }
+  Widget _buildReportButton({required Order order}) {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 16.w),
+      child: OutlinedButton.icon(
+        onPressed: () => _showReportBottomSheet(order),
+        icon: const Icon(Icons.flag_outlined, size: 18),
+        label: Text(S.of(context).reportOrder),
+        style: OutlinedButton.styleFrom(
+          foregroundColor: Colors.red,
+          side: const BorderSide(color: Colors.red),
+          padding: EdgeInsets.symmetric(vertical: 12.h),
+        ),
+      ),
+    );
+  }
+
+  void _showReportBottomSheet(Order order) {
+    final reasonController = TextEditingController();
+    String selectedReason = '';
+    bool isSending = false;
+
+    final reasons = {
+      'fake_order': S.of(context).fakeOrder,
+      'no_answer': S.of(context).noAnswer,
+      'refused_delivery': S.of(context).refusedDelivery,
+      'wrong_price': S.of(context).wrongPrice,
+      'bad_behavior': S.of(context).badBehavior,
+      'other': S.of(context).otherReason,
+    };
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setModalState) => Padding(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.of(ctx).viewInsets.bottom,
+            left: 16, right: 16, top: 16,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(S.of(ctx).reportOrder,
+                  style: AppTextStyle(context: ctx).text16B700),
+              Gap(16.h),
+              DropdownButtonFormField<String>(
+                value: selectedReason.isEmpty ? null : selectedReason,
+                decoration: InputDecoration(
+                  labelText: S.of(ctx).reportReason,
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                ),
+                items: reasons.entries.map((e) =>
+                    DropdownMenuItem(value: e.key, child: Text(e.value))).toList(),
+                onChanged: (v) => setModalState(() => selectedReason = v ?? ''),
+              ),
+              Gap(12.h),
+              TextField(
+                controller: reasonController,
+                maxLines: 3,
+                decoration: InputDecoration(
+                  labelText: S.of(ctx).optionalDetails,
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                ),
+              ),
+              Gap(16.h),
+              Row(children: [
+                Expanded(child: OutlinedButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  child: Text(S.of(ctx).cancel),
+                )),
+                Gap(12.w),
+                Expanded(child: ElevatedButton(
+                  onPressed: isSending ? null : () async {
+                    if (selectedReason.isEmpty) return;
+                    setModalState(() => isSending = true);
+                    try {
+                      final api = ApiClient();
+                      await api.post(AppConstants.reports, data: {
+                        'order_id': order.id,
+                        'reported_type': 'customer',
+                        'reported_id': order.user.id,
+                        'reason': selectedReason,
+                        'details': reasonController.text,
+                      });
+                      if (!ctx.mounted) return;
+                      Navigator.pop(ctx);
+                      GlobalFunction.showCustomSnackbar(
+                        message: S.of(context).reportSent, isSuccess: true);
+                    } catch (e) {
+                      setModalState(() => isSending = false);
+                    }
+                  },
+                  style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+                  child: isSending
+                      ? const SizedBox(width: 20, height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                      : Text(S.of(ctx).sendReport),
+                )),
+              ]),
+              Gap(16.h),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

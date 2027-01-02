@@ -2573,4 +2573,46 @@ class AppLocalizationDelegate extends LocalizationsDelegate<S> {
     }
     return false;
   }
+  /// `Want to join your store?`
+  String get wantToJoin => Intl.message('Want to join your store?', name: 'wantToJoin', desc: '', args: []);
+
+  /// `Submit join request`
+  String get submitJoinRequest => Intl.message('Submit join request', name: 'submitJoinRequest', desc: '', args: []);
+
+  /// `Report order / customer`
+  String get reportOrder => Intl.message('Report order / customer', name: 'reportOrder', desc: '', args: []);
+
+  /// `Report reason`
+  String get reportReason => Intl.message('Report reason', name: 'reportReason', desc: '', args: []);
+
+  /// `— Select reason —`
+  String get selectReason => Intl.message('— Select reason —', name: 'selectReason', desc: '', args: []);
+
+  /// `Fake order`
+  String get fakeOrder => Intl.message('Fake order', name: 'fakeOrder', desc: '', args: []);
+
+  /// `No answer`
+  String get noAnswer => Intl.message('No answer', name: 'noAnswer', desc: '', args: []);
+
+  /// `Refused delivery`
+  String get refusedDelivery => Intl.message('Refused delivery', name: 'refusedDelivery', desc: '', args: []);
+
+  /// `Wrong price`
+  String get wrongPrice => Intl.message('Wrong price', name: 'wrongPrice', desc: '', args: []);
+
+  /// `Bad behavior`
+  String get badBehavior => Intl.message('Bad behavior', name: 'badBehavior', desc: '', args: []);
+
+  /// `Other`
+  String get otherReason => Intl.message('Other', name: 'otherReason', desc: '', args: []);
+
+  /// `Additional details (optional)`
+  String get optionalDetails => Intl.message('Additional details (optional)', name: 'optionalDetails', desc: '', args: []);
+
+  /// `Submit report`
+  String get sendReport => Intl.message('Submit report', name: 'sendReport', desc: '', args: []);
+
+  /// `Report submitted successfully`
+  String get reportSent => Intl.message('Report submitted successfully', name: 'reportSent', desc: '', args: []);
+
 }

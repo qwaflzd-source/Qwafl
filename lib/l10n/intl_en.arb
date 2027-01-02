@@ -334,5 +334,20 @@
   "sendTicket": "Send Ticket",
   "ticketCreatedSuccess": "Ticket created successfully",
   "retry": "Retry",
-  "failedToLoadProfile": "Failed to load profile data"
+  "failedToLoadProfile": "Failed to load profile data",
+  "wantToJoin": "Want to join your store?",
+  "submitJoinRequest": "Submit join request",
+  "reportOrder": "Report order / customer",
+  "reportReason": "Report reason",
+  "selectReason": "— Select reason —",
+  "fakeOrder": "Fake order",
+  "noAnswer": "No answer",
+  "refusedDelivery": "Refused delivery",
+  "wrongPrice": "Wrong price",
+  "badBehavior": "Bad behavior",
+  "otherReason": "Other",
+  "optionalDetails": "Additional details (optional)",
+  "sendReport": "Submit report",
+  "reportSent": "Report submitted successfully",
+  "cancel": "Cancel"
 }

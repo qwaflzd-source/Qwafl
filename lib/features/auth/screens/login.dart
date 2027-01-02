@@ -16,6 +16,7 @@ import 'package:razin_commerce_seller_flutter/utils/context_less_navigation.dart
 import 'package:razin_commerce_seller_flutter/utils/global_function.dart';
 import 'package:razin_commerce_seller_flutter/config/app_color.dart';
 import 'package:razin_commerce_seller_flutter/features/common/screens/scaffold_with_nav_bar.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class Login extends StatefulWidget {
   const Login({super.key});
@@ -149,6 +150,30 @@ class _LoginState extends State<Login> {
                             }
                           },
                         ),
+                  Gap(16.h),
+                  GestureDetector(
+                    onTap: () async {
+                      final uri = Uri.parse('https://qwafily.com/join');
+                      if (await canLaunchUrl(uri)) {
+                        await launchUrl(uri, mode: LaunchMode.externalApplication);
+                      }
+                    },
+                    child: Text.rich(
+                      TextSpan(
+                        text: S.of(context).wantToJoin + ' ',
+                        style: AppTextStyle(context: context).text14B400,
+                        children: [
+                          TextSpan(
+                            text: S.of(context).submitJoinRequest,
+                            style: AppTextStyle(context: context).text14B700.copyWith(
+                              color: AppStaticColor.primary,
+                            ),
+                          ),
+                        ],
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
                 ],
               ),
             ),

@@ -334,5 +334,20 @@
   "sendTicket": "إرسال التذكرة",
   "ticketCreatedSuccess": "تم إنشاء التذكرة بنجاح",
   "retry": "إعادة المحاولة",
-  "failedToLoadProfile": "حدث خطأ في تحميل البيانات"
+  "failedToLoadProfile": "حدث خطأ في تحميل البيانات",
+  "wantToJoin": "ترغب بانضمام متجرك؟",
+  "submitJoinRequest": "قدّم طلب انضمام",
+  "reportOrder": "إبلاغ عن الطلب / العميل",
+  "reportReason": "سبب البلاغ",
+  "selectReason": "— اختر السبب —",
+  "fakeOrder": "طلب وهمي",
+  "noAnswer": "لا يرد على التواصل",
+  "refusedDelivery": "رفض الاستلام",
+  "wrongPrice": "أسعار خاطئة",
+  "badBehavior": "سلوك سيئ",
+  "otherReason": "سبب آخر",
+  "optionalDetails": "تفاصيل إضافية (اختياري)",
+  "sendReport": "إرسال البلاغ",
+  "reportSent": "تم إرسال بلاغك بنجاح",
+  "cancel": "إلغاء"
 }
